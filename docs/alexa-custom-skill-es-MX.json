@@ -626,12 +626,18 @@
             },
             {
               "name": {
-                "value": "esfera led"
+                "value": "esfera led",
+                "synonyms": [
+                  "led sphere"
+                ]
               }
             },
             {
               "name": {
-                "value": "esfera disco"
+                "value": "esfera disco",
+                "synonyms": [
+                  "disco sphere"
+                ]
               }
             },
             {
