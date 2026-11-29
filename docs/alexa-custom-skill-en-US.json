@@ -707,7 +707,10 @@
           "samples": [
             "turn on {fixtureTarget}",
             "switch on {fixtureTarget}",
-            "power on {fixtureTarget}"
+            "power on {fixtureTarget}",
+            "turn on the {fixtureTarget}",
+            "switch on the {fixtureTarget}",
+            "power on the {fixtureTarget}"
           ]
         },
         {
@@ -721,7 +724,10 @@
           "samples": [
             "turn off {fixtureTarget}",
             "switch off {fixtureTarget}",
-            "power off {fixtureTarget}"
+            "power off {fixtureTarget}",
+            "turn off the {fixtureTarget}",
+            "switch off the {fixtureTarget}",
+            "power off the {fixtureTarget}"
           ]
         },
         {
@@ -949,12 +955,18 @@
             },
             {
               "name": {
-                "value": "esfera led"
+                "value": "esfera led",
+                "synonyms": [
+                  "led sphere"
+                ]
               }
             },
             {
               "name": {
-                "value": "esfera disco"
+                "value": "esfera disco",
+                "synonyms": [
+                  "disco sphere"
+                ]
               }
             },
             {
