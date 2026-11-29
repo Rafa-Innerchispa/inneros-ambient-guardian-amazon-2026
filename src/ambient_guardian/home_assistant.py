@@ -100,6 +100,8 @@ class HomeAssistantBridge:
 
     def __init__(self) -> None:
         self._unifi_radio = UnifiRadioBridge()
+        from .nexxt_power import NexxtPowerBridge
+        self._nexxt_power = NexxtPowerBridge()
         shared = self._selected_shared_env(
             os.getenv("AMBIENT_GUARDIAN_SHARED_ENV_FILE", "")
         )
@@ -1252,6 +1254,9 @@ class HomeAssistantBridge:
 
     def inspect_fixture_power(self, target: str) -> dict[str, Any]:
         """Read only the exact mapped switch group; never fall back to all outlets."""
+        provider = getattr(self, '_nexxt_power', None)
+        if provider is not None and provider.handles(target):
+            return provider.inspect(target)
         entities = self.dmx_power_map.get(target) or []
         if not self.configured or not self.dmx_power_preflight_enabled:
             return {"ok": False, "verified": False, "target": target,
@@ -1269,6 +1274,9 @@ class HomeAssistantBridge:
         """Explicit mains action, independent of color/effects and restricted to exact mappings."""
         if type(turn_on) is not bool:
             raise ValueError("turn_on must be boolean")
+        provider = getattr(self, '_nexxt_power', None)
+        if provider is not None and provider.handles(target):
+            return provider.control(target, turn_on=turn_on)
         observation = self.inspect_fixture_power(target)
         if not observation["ok"]:
             return observation
@@ -1304,6 +1312,12 @@ class HomeAssistantBridge:
                 "control_plane": "mains_power", "physical_light_verified": False,
                 "dmx_changed": False}
 
+
+    def external_fixture_power_status(self) -> dict[str, Any]:
+        provider = getattr(self, '_nexxt_power', None)
+        if provider is None or not provider.configured:
+            return {'configured_targets': [], 'entities': []}
+        return {**provider.status(), 'configured_targets': sorted(provider.targets)}
 
     def ensure_dmx_power(self, target: str) -> dict[str, Any]:
         """Read-only compatibility wrapper: color requests cannot energize outlets."""

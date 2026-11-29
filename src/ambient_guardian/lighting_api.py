@@ -13,8 +13,24 @@ def lighting_status(state: Any) -> dict[str, Any]:
     from .fixture_control import visual_fixture_catalog
     engine=state.dmx.status().as_dict()
     fixtures=visual_fixture_catalog(home.dmx_power_map,readings,engine.get('target_allowlist') or [])
+    external={}
+    observe=getattr(home,'external_fixture_power_status',None)
+    if callable(observe):
+        candidate=observe()
+        if isinstance(candidate,dict):external=candidate
+    by_target={row.get('target'):row for row in external.get('entities',[]) if isinstance(row,dict)}
+    for target in external.get('configured_targets',[]):
+        if target not in fixtures:continue
+        row=by_target.get(target,{})
+        fixture=fixtures[target]
+        fixture.update({'power_mapped':True,'power_available':bool(row.get('available')),
+            'power_status':'available' if row.get('available') else 'provider_unavailable',
+            'power_provider':'nexxt_via_alexa','power_entities':[],
+            'power_endpoints':[row['endpoint_id']] if row.get('endpoint_id') else [],
+            'power_state':row.get('state','unavailable'),'power_sample_at':row.get('sample_at'),
+            'power_state_fresh':bool(row.get('fresh'))})
     return {'ok':True,'observed_at':datetime.now(timezone.utc).isoformat(),
-            'power':{'control_plane':'mains_power','groups':home.dmx_power_map,'switch_states':readings,
+            'power':{'control_plane':'mains_power','groups':home.dmx_power_map,'switch_states':readings,'external_power':external,
                      'unmapped':[target for target,fixture in fixtures.items() if not fixture['power_mapped']]},
             'fixtures':fixtures,'dmx':{'control_plane':'dmx','engine':engine,
                    'physical_light_verified':False},'implicit_power_on':False}

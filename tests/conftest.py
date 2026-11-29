@@ -15,3 +15,9 @@ def legacy_unit_tests_do_not_query_production_owner_binding(monkeypatch):
     exercise its allow/deny/error cases with a fake binding.
     """
     monkeypatch.setenv('ATLAS_DEPLOYMENT_OWNER_GATE', '0')
+
+
+@pytest.fixture(autouse=True)
+def tests_never_load_installed_nexxt_power_credentials(monkeypatch):
+    """Real-home manifests must never turn unit tests into physical commands."""
+    monkeypatch.setenv('ATLAS_NEXXT_POWER_MANIFEST', '')
