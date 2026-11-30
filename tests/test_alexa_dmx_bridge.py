@@ -141,3 +141,12 @@ def test_blackout_does_not_power_on_fixtures():
     result = simulated_alexa_turn("activa blackout", state, GuardianReasoner())
     assert result["dmx"]["scene"] == "blackout"
     assert result["dmx_power"] is None
+
+
+def test_singular_spider_color_remains_dmx_without_power_control():
+    state = _state()
+    result = simulated_alexa_turn("set spider to orange", state, GuardianReasoner())
+    assert result["dmx"]["target"] == "pulpos"
+    assert result["dmx"]["color"] == "naranja"
+    assert result["prepared_action"] is None
+    assert not result.get("fixture_power")

@@ -572,7 +572,12 @@
             "cambia {fixtureTarget} a {dmxColor}",
             "cambia los {fixtureTarget} a {dmxColor}",
             "pon {fixtureTarget} en {dmxColor}",
-            "pon los {fixtureTarget} en {dmxColor}"
+            "pon los {fixtureTarget} en {dmxColor}",
+            "change {fixtureTarget} to {dmxColor}",
+            "set {fixtureTarget} to {dmxColor}",
+            "set the {fixtureTarget} to {dmxColor}",
+            "cambie {fixtureTarget} a {dmxColor}",
+            "ponga {fixtureTarget} en {dmxColor}"
           ]
         },
         {
@@ -674,7 +679,12 @@
             },
             {
               "name": {
-                "value": "pulpos"
+                "value": "pulpos",
+                "synonyms": [
+                  "pulpo",
+                  "luces pulpos",
+                  "efectos pulpos"
+                ]
               }
             },
             {
@@ -720,7 +730,11 @@
             },
             {
               "name": {
-                "value": "spiders"
+                "value": "spiders",
+                "synonyms": [
+                  "spider",
+                  "spider lights"
+                ]
               }
             },
             {

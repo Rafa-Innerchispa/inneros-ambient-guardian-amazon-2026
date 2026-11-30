@@ -471,6 +471,7 @@ _DMX_TARGETS: dict[str, str] = {
     "central stage light": "tacho_central",
     "stage lights": "tachos",
     "spiders": "pulpos",
+    "spider": "pulpos",
     "dmx": "todas",
     "all dmx": "todas",
     "todas": "todas",
