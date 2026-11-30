@@ -174,3 +174,16 @@ def test_public_dmx_never_calls_nexxt_power(tmp_path,monkeypatch):
         dmx=SimpleNamespace(apply_color=lambda *a,**k:{'engine_accepted':True}))
     result=lighting_command(state,'dmx',{'target':'pulpos','color':'verde','brightness':64,'request_id':'dmx-power-separation-test'})
     assert result['power_switches_changed'] is False; power.assert_not_called()
+
+
+def test_explicit_owner_outlet_rename_preserves_exact_identity_validation():
+    mapping = deepcopy(MAPPING)
+    mapping['pulpos']['name'] = 'Enchufe Pulpos'
+    worker.validate_mapping(mapping)
+    rows = worker.decode_states(response('ON', identity='Enchufe Pulpos'), mapping, ['pulpos'], NOW)
+    assert rows[0]['available'] and rows[0]['state'] == 'on'
+    with pytest.raises(RuntimeError, match='identity'):
+        worker.decode_states(response('ON', identity='Pulpos'), mapping, ['pulpos'], NOW)
+    mapping['pulpos']['name'] = 'Unapproved outlet'
+    with pytest.raises(ValueError, match='identity'):
+        worker.validate_mapping(mapping)

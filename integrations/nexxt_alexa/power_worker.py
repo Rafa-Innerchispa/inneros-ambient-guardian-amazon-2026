@@ -18,6 +18,7 @@ import sys
 
 TARGET_LABELS = {'pulpos': 'Pulpos', 'tachos_negros': 'Tachos Negros',
                  'mini_lasers': 'Mini Lasers', 'fan01': 'Toma TV 01', 'fan02': 'Toma TV 02'}
+TARGET_LABEL_ALIASES = {'pulpos': frozenset({'Pulpos', 'Enchufe Pulpos'})}
 MAP_PATH = Path('/config/.inneros-private/atlas-nexxt-power-map.json')
 STATE_QUERY = '''query NexxtPower($ids:[String]!){
  listEndpoints(listEndpointsInput:{endpointIds:$ids,maxAgeInMillis:0,latencyTolerance:HIGH,includeHouseholdDevices:true}){
@@ -66,7 +67,7 @@ def validate_mapping(mapping: dict) -> None:
     for target, row in mapping.items():
         if set(row) != {'endpoint_id', 'name', 'manufacturer', 'model'}:
             raise ValueError('invalid_endpoint_fields')
-        if row['name'] != TARGET_LABELS[target] or row['manufacturer'] != 'Nexxt Solutions Home':
+        if row['name'] not in TARGET_LABEL_ALIASES.get(target, {TARGET_LABELS[target]}) or row['manufacturer'] != 'Nexxt Solutions Home':
             raise ValueError('unapproved_device_identity')
         if row['model'] not in ('NHP-E610', '604S'):
             raise ValueError('unapproved_device_model')

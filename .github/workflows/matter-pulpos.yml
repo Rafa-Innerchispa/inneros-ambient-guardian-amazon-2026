@@ -1,0 +1,14 @@
+name: Matter Pulpos
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  native-rgb-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build pinned Matterbridge runtime
+        run: docker build -t atlas-matter:test integrations/matterbridge-atlas-dmx
+      - name: Real SDK and isolated DMX controller tests
+        run: docker run --rm --network none --entrypoint node --workdir /opt/matterbridge-atlas-dmx atlas-matter:test --test
