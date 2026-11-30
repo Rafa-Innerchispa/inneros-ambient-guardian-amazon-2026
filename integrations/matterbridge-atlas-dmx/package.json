@@ -1,0 +1,10 @@
+{
+  "name": "matterbridge-atlas-dmx",
+  "version": "0.1.0",
+  "description": "Native Matter RGB light for the existing Atlas Pulpos DMX group",
+  "type": "module",
+  "main": "module.js",
+  "engines": { "node": ">=24 <25" },
+  "scripts": { "test": "node --test test/controller.test.js test/color.test.js" },
+  "license": "UNLICENSED"
+}

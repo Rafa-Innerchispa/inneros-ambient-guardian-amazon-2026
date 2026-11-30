@@ -3,11 +3,40 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import importlib.util
+import inspect
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
+
+
+def prepare_owner_mapping(rows, existing=None):
+    labels = {'pulpos': {'Pulpos', 'Enchufe Pulpos'}, 'tachos_negros': {'Tachos Negros'},
+              'mini_lasers': {'Mini Lasers'}, 'fan01': {'Toma TV 01'}, 'fan02': {'Toma TV 02'}}
+    mapping = existing
+    if mapping is None:
+        mapping = {}
+        for target, names in labels.items():
+            matches = [r for r in rows if r['name'] in names and r['manufacturer'] == 'Nexxt Solutions Home']
+            if len(matches) != 1:
+                raise ValueError('Nonunique owner fixture label')
+            mapping[target] = {k: matches[0][k] for k in ('endpoint_id', 'name', 'manufacturer', 'model')}
+    if not isinstance(mapping, dict) or not mapping or not set(mapping) <= set(labels):
+        raise ValueError('Invalid owner mapping targets')
+    ids = []
+    for target, row in mapping.items():
+        if set(row) != {'endpoint_id', 'name', 'manufacturer', 'model'}:
+            raise ValueError('Invalid owner mapping fields')
+        if row['name'] not in labels[target] or row['manufacturer'] != 'Nexxt Solutions Home' or row['model'] not in ('NHP-E610', '604S'):
+            raise ValueError('Invalid owner mapping identity')
+        if not re.fullmatch(r'amzn1\.alexa\.endpoint\.[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}', row['endpoint_id']):
+            raise ValueError('Invalid owner endpoint ID')
+        ids.append(row['endpoint_id'])
+    if len(ids) != len(set(ids)):
+        raise ValueError('Duplicate owner endpoints')
+    return mapping
 
 
 def install(root: Path, *, apply: bool):
@@ -27,19 +56,15 @@ def install(root: Path, *, apply: bool):
     if manifest.exists(): shutil.copy2(manifest, backup / 'nexxt-power.json')
     # Use the catalog already read via the linked Alexa account. This program
     # reads/writes only metadata; no login, power or account API is called.
-    prepare = '''import json,os,shutil,sys
+    prepare = 'import re\n' + inspect.getsource(prepare_owner_mapping) + '''
+import json,os,shutil,sys
 from pathlib import Path
-labels={'pulpos':'Pulpos','tachos_negros':'Tachos Negros','mini_lasers':'Mini Lasers','fan01':'Toma TV 01','fan02':'Toma TV 02'}
 base=Path('/config/.inneros-private')
 source=base/'ALLEXA_VISUAL_INVENTORY_20261129.json'
-rows=json.loads(source.read_text())['visual_devices']
-mapping={}
-for target,name in labels.items():
- matches=[r for r in rows if r['name']==name and r['manufacturer']=='Nexxt Solutions Home']
- assert len(matches)==1,'Nonunique owner fixture label'
- row=matches[0]
- mapping[target]={k:row[k] for k in ('endpoint_id','name','manufacturer','model')}
 path=base/'atlas-nexxt-power-map.json'
+existing=json.loads(path.read_text()) if path.exists() else None
+rows=[] if existing is not None else json.loads(source.read_text())['visual_devices']
+mapping=prepare_owner_mapping(rows,existing)
 if path.exists():shutil.copy2(path,base/('atlas-nexxt-power-map.before-'+sys.argv[1]+'.json'))
 tmp=path.with_suffix('.tmp')
 with tmp.open('w') as f:
